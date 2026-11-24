@@ -1,0 +1,16 @@
+---
+import { marked } from 'marked';
+import Sheet from '../layouts/Sheet.astro';
+import { useTranslations } from '../i18n';
+import privacyEn from '../content/privacy.en.md?raw';
+
+const { t, locale } = useTranslations(Astro.currentLocale);
+const pages: Record<string, string> = { en: privacyEn };
+// Linked from the app's Settings and its share and report dialogs (Reports.PRIVACY): keep the path.
+const html = await marked.parse(pages[locale] ?? privacyEn);
+---
+<Sheet title={t('privacy.title')} description={t('privacy.description')} sheet={null}>
+  <h1>{t('privacy.heading')}</h1>
+  <p class="lead">{t('privacy.lead')}</p>
+  <article class="prose" set:html={html} />
+</Sheet>
