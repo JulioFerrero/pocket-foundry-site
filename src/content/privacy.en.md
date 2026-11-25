@@ -6,11 +6,13 @@ anything about your data, write to [mail@julio.dev](mailto:mail@julio.dev).
 Nothing leaves your phone unless you choose to send it.
 
 **Share results** is off until you say yes. The app asks once, after your first game, and Settings -> Other turns it
-off again. While it's on, after each game the app sends:
+off again. While it's on, after each game the app sends the following. When Android closed the app during a game, it
+sends them at the app's next start.
 
 - your phone's brand, model and Android version, its GPU, the driver and its version, and Factorio's version;
 - the game's settings (resolution, FPS limit, sprites, graphics, Fast CPU), its FPS, how long it drew and how it ended;
-- the end of the logs, only when the game didn't start or failed;
+- the end of the logs, only when the game didn't end well: it didn't start, failed or stopped with an error, it was
+  quit after a minute or more still loading, or Android closed the app during it;
 - the app's version, the time, and a random id the app makes for itself, which Settings shows.
 
 **Report**, on the Logs screen, sends the logs shown there, what you write, the contact you give if you'd like an
@@ -55,4 +57,4 @@ Links to GitHub, Obtainium and factorio.com lead to those sites and their own ru
 What you post in an issue on GitHub is public, under GitHub's rules. The app's GitHub button opens one; Report sends
 privately instead.
 
-Last updated: 24 November 2026.
+Last updated: 25 November 2026.
