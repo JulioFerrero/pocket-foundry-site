@@ -65,60 +65,98 @@ const issue = (link: string) => link.match(/\/issues\/(\d+)/)?.[1];
           ))}
         </select>
       </div>
+      <div class="pick">
+        <label for="phone-sort">{t('phones.list.sort')}</label>
+        <select id="phone-sort">
+          <option value="newest">{t('phones.list.newest')}</option>
+          <option value="oldest">{t('phones.list.oldest')}</option>
+          <option value="az">{t('phones.list.az')}</option>
+          <option value="za">{t('phones.list.za')}</option>
+        </select>
+      </div>
       <p class="search-count" role="status" aria-live="polite"
          data-template={t('phones.list.count', { shown: '{shown}', total: '{total}' })}></p>
     </div>
-    {brands.map((brand) => (
-      <section class="phone-brand" data-brand={brand} aria-labelledby={`brand-${brand}`}>
-        <h3 id={`brand-${brand}`}>{brandNames[brand] ?? brand}</h3>
-        <div class="phone-cards">
-          {phones.filter((phone) => phone.brand === brand).sort((a, b) => natural(a.phone, b.phone)).map((phone) => (
+    <div class="phone-list">
+      {brands.map((brand) => [
+        <h3 class="brand-heading" data-brand={brand}>{brandNames[brand] ?? brand}</h3>,
+        ...phones.filter((phone) => phone.brand === brand).sort((a, b) => natural(a.phone, b.phone)).map((phone) => {
+          const reports = newestFirst(phone.reports);
+          return (
             <article class="phone-card" data-brand={brand} data-gpu={phone.gpu} data-family={family(phone.gpu)}
+                     data-name={phone.phone} data-newest={reports[0]?.date ?? ''}
                      data-search={`${brandNames[brand] ?? brand} ${phone.phone} ${phone.gpu} ${phone.reports.map((r) => r.driver).join(' ')}`.toLowerCase()}>
               <header>
                 <h4>{phone.phone}</h4>
                 <span class="phone-gpu">{phone.gpu}</span>
+                <span class="phone-brand-label">{brandNames[brand] ?? brand}</span>
                 <span class="phone-reports">
                   {phone.reports.length === 1 ? t('phones.list.oneReport') : t('phones.list.reports', { count: String(phone.reports.length) })}
                 </span>
               </header>
               <ul class="reports">
-                {newestFirst(phone.reports).map((report) => (
+                {reports.map((report) => (
                   <li>
                     <span class="report-driver">{report.driver}</span>
                     <span class="report-result">{report.result}</span>
-                    <span class="report-meta">
+                    <span class="report-source">
                       {report.link
                         ? <a href={report.link}>{issue(report.link) ? `#${issue(report.link)}` : t('phones.list.report')}</a>
                         : report.source === 'shared' ? t('phones.list.shared') : ''}
-                      {report.date && <time datetime={report.date}>{day(report.date)}</time>}
                     </span>
+                    <time class="report-date" datetime={report.date ?? ''}>{day(report.date)}</time>
                   </li>
                 ))}
               </ul>
             </article>
-          ))}
-        </div>
-      </section>
-    ))}
+          );
+        }),
+      ])}
+    </div>
     <p class="search-empty" hidden>{t('phones.list.empty')}</p>
     <p><a href={links.issues}>{t('phones.report')}</a></p>
   </section>
 </Sheet>
 
 <script>
-  // The cards work without this; with it, the search box and the brand and GPU lists narrow them as you go.
+  // The cards work without this, by brand from A to Z; with it, the search and the lists narrow them, and Sort orders
+  // them by their newest report, or by brand and name with the brands' headings.
   const box = document.querySelector<HTMLElement>('.filters');
+  const list = document.querySelector<HTMLElement>('.phone-list');
   const input = document.querySelector<HTMLInputElement>('#phone-search');
   const brand = document.querySelector<HTMLSelectElement>('#phone-brand');
   const gpu = document.querySelector<HTMLSelectElement>('#phone-gpu');
+  const sort = document.querySelector<HTMLSelectElement>('#phone-sort');
   const count = document.querySelector<HTMLElement>('.search-count');
   const empty = document.querySelector<HTMLElement>('.search-empty');
   const cards = [...document.querySelectorAll<HTMLElement>('.phone-card')];
-  const brands = [...document.querySelectorAll<HTMLElement>('section.phone-brand')];
-  if (box && input && brand && gpu && count && empty) {
+  const headings = new Map([...document.querySelectorAll<HTMLElement>('.brand-heading')].map((h) => [h.dataset.brand, h]));
+  if (box && list && input && brand && gpu && sort && count && empty) {
     box.hidden = false;
     const template = count.dataset.template ?? '';
+    const name = (a: HTMLElement, b: HTMLElement) =>
+      (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '', 'en', { numeric: true, sensitivity: 'base' });
+    const byBrand = (a: HTMLElement, b: HTMLElement) =>
+      (a.dataset.brand ?? '').localeCompare(b.dataset.brand ?? '', 'en', { sensitivity: 'base' }) || name(a, b);
+    const newest = (a: HTMLElement, b: HTMLElement) => (b.dataset.newest ?? '').localeCompare(a.dataset.newest ?? '') || name(a, b);
+    const orders: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+      newest,
+      oldest: (a, b) => newest(b, a),
+      az: byBrand,
+      za: (a, b) => byBrand(b, a),
+    };
+    const arrange = () => {
+      const byName = sort.value === 'az' || sort.value === 'za';
+      const ordered = [...cards].sort(orders[sort.value] ?? newest);
+      const children: HTMLElement[] = [];
+      for (const card of ordered) {
+        const heading = headings.get(card.dataset.brand);
+        if (byName && heading && !children.includes(heading)) children.push(heading);
+        children.push(card);
+      }
+      list.replaceChildren(...children);
+      list.classList.toggle('by-date', !byName);
+    };
     const update = () => {
       const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
       const picked = gpu.value;
@@ -130,11 +168,16 @@ const issue = (link: string) => link.match(/\/issues\/(\d+)/)?.[1];
         card.hidden = !match;
         if (match) shown++;
       }
-      for (const section of brands) section.hidden = !section.querySelector('.phone-card:not([hidden])');
+      // A brand's heading only over phones still shown.
+      for (const [key, heading] of headings) {
+        heading.hidden = !cards.some((card) => card.dataset.brand === key && !card.hidden);
+      }
       count.textContent = template.replace('{shown}', String(shown)).replace('{total}', String(cards.length));
       empty.hidden = shown > 0;
     };
     for (const control of [input, brand, gpu]) control.addEventListener('input', update);
+    sort.addEventListener('input', arrange);
+    arrange();
     update();
   }
 </script>

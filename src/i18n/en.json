@@ -89,7 +89,7 @@
       "gpu": "GPU",
       "count": "{shown} of {total} phones",
       "empty": "No phone matches.",
-      "source": "From players' reports, the game results players share, and tests on remote test phones. A phone with more than one report lists each, newest first.",
+      "source": "From players' reports, the game results players share, and tests on remote test phones. A phone with more than one report lists each, newest first, with the day it came in.",
       "brand": "Brand",
       "allBrands": "All brands",
       "allGpus": "All GPUs",
@@ -97,7 +97,12 @@
       "oneReport": "1 report",
       "reports": "{count} reports",
       "report": "report",
-      "shared": "shared result"
+      "shared": "shared result",
+      "sort": "Sort",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "az": "A to Z",
+      "za": "Z to A"
     },
     "report": "Tried it on a phone that isn't listed? Open an issue on GitHub with the app's Logs."
   },
