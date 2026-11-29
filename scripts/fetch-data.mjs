@@ -1,18 +1,20 @@
-// Pulls what the site shows from the app's repository: the newest release, the phones tables, the playing guide and
-// the screenshots. The build only reads what this writes, so it never needs the network.
-//   npm run data                              from GitHub (main)
+// Pulls what the site shows from the app's repository: the newest release, the phones and their reports, the GPU table,
+// the playing guide and the screenshots. The build only reads what this writes, so it never needs the network.
+//   npm run data                              from GitHub: main, the phones from dev
 //   APP_REPO=../pocket-foundry npm run data   from a local checkout
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const REPO = 'JulioFerrero/pocket-foundry';
 const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
+// The phones from dev, where reports go in as they come; everything else from main, the app as released.
+const PHONES_RAW = `https://raw.githubusercontent.com/${REPO}/dev`;
 const BLOB = `https://github.com/${REPO}/blob/main`;
 const local = process.env.APP_REPO;
 
-async function source(path, binary = false) {
+async function source(path, binary = false, raw = RAW) {
   if (local) return readFile(join(local, path), binary ? undefined : 'utf8');
-  const response = await fetch(`${RAW}/${path}`);
+  const response = await fetch(`${raw}/${path}`);
   if (!response.ok) throw new Error(`${path}: GitHub answered ${response.status}`);
   return binary ? Buffer.from(await response.arrayBuffer()) : response.text();
 }
@@ -53,8 +55,6 @@ function table(markdown, heading) {
   return rows.slice(2); // header and separator
 }
 
-/** A cell's first link: where its row comes from, an issue or another page. */
-const link = (cell) => cell.match(/\]\((https?:\/\/[^)\s]+)\)/)?.[1] ?? null;
 const plain = (cell) =>
   cell
     .replace(/\(\[#\d+\]\([^)]*\)(, \[#\d+\]\([^)]*\))*\)/g, '')
@@ -78,13 +78,8 @@ const shots = 'fastlane/metadata/android/en-US/images/phoneScreenshots';
 
 const phonesMd = await source('docs/phones.md');
 const gpus = table(phonesMd, '## What each GPU gets').map(([gpu, driver]) => ({ gpu: plain(gpu), driver: plain(driver) }));
-const phones = table(phonesMd, '## Reported working').map(([phone, gpu, driver, fps]) => ({
-  phone: plain(phone),
-  gpu: plain(gpu),
-  driver: plain(driver),
-  notes: plain(fps),
-  link: link(fps),
-}));
+// Every phone and its reports, and how its brand reads (docs/phones.json, which tools/phones.py writes phones.md from).
+const phones = JSON.parse(await source('docs/phones.json', false, PHONES_RAW));
 
 await mkdir('src/data', { recursive: true });
 await mkdir('src/content', { recursive: true });
@@ -97,4 +92,4 @@ await writeFile('src/content/guide.en.md', guide(await source('docs/playing.md')
 for (const name of SCREENS) {
   await writeFile(`src/assets/screens/${name}.jpg`, await source(`${shots}/${name}.jpg`, true));
 }
-console.log(`${phones.length} phones, ${gpus.length} GPU rows, release ${JSON.parse(await readFile('src/data/release.json', 'utf8')).version}`);
+console.log(`${phones.phones.length} phones, ${gpus.length} GPU rows, release ${JSON.parse(await readFile('src/data/release.json', 'utf8')).version}`);

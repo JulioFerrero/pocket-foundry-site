@@ -85,14 +85,19 @@
     "list": {
       "heading": "Reported working",
       "search": "Search by phone, GPU or driver",
-      "placeholder": "Galaxy, Mali-G615, Turnip…",
-      "phone": "Phone",
+      "placeholder": "Galaxy S20, Mali-G77, Turnip…",
       "gpu": "GPU",
-      "driver": "Driver",
-      "notes": "FPS and notes",
       "count": "{shown} of {total} phones",
       "empty": "No phone matches.",
-      "source": "From players' reports, and tests on remote test phones."
+      "source": "From players' reports, the game results players share, and tests on remote test phones. A phone with more than one report lists each, newest first.",
+      "brand": "Brand",
+      "allBrands": "All brands",
+      "allGpus": "All GPUs",
+      "everyGpu": "Every {family}",
+      "oneReport": "1 report",
+      "reports": "{count} reports",
+      "report": "report",
+      "shared": "shared result"
     },
     "report": "Tried it on a phone that isn't listed? Open an issue on GitHub with the app's Logs."
   },

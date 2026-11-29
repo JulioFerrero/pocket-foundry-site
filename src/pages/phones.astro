@@ -3,9 +3,27 @@ import Sheet from '../layouts/Sheet.astro';
 import { useTranslations } from '../i18n';
 import { links } from '../links';
 import gpus from '../data/gpus.json';
-import phones from '../data/phones.json';
+import data from '../data/phones.json';
 
 const { t } = useTranslations(Astro.currentLocale);
+
+type Report = { driver: string; result: string; source: string; date: string | null; link?: string };
+type Phone = { phone: string; brand: string; gpu: string; reports: Report[] };
+const brandNames: Record<string, string> = data.brands;
+const phones = data.phones as Phone[];
+
+/** 'Galaxy S9' before 'Galaxy S10'. */
+const natural = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
+/** 'Mali-G77' -> 'Mali'. */
+const family = (gpu: string) => gpu.split(/[- ]/)[0];
+const brands = [...new Set(phones.map((phone) => phone.brand))].sort(natural);
+const families = [...new Set(phones.map((phone) => family(phone.gpu)))].sort(natural);
+const gpusOf = (name: string) => [...new Set(phones.filter((phone) => family(phone.gpu) === name).map((phone) => phone.gpu))].sort(natural);
+const newestFirst = (reports: Report[]) => [...reports].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+const day = (date: string | null) =>
+  date ? new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+/** Where a report came from: its issue, a game result a player shared, or nothing said. */
+const issue = (link: string) => link.match(/\/issues\/(\d+)/)?.[1];
 ---
 <Sheet title={t('phones.title')} description={t('phones.description')} sheet="phones">
   <h1>{t('phones.heading')}</h1>
@@ -23,59 +41,100 @@ const { t } = useTranslations(Astro.currentLocale);
   <section aria-labelledby="list-heading">
     <h2 id="list-heading">{t('phones.list.heading')}</h2>
     <p>{t('phones.list.source')}</p>
-    <div class="search" hidden>
-      <label for="phone-search">{t('phones.list.search')}</label>
-      <input id="phone-search" type="search" autocomplete="off" placeholder={t('phones.list.placeholder')} />
+    <div class="filters" hidden>
+      <div class="search">
+        <label for="phone-search">{t('phones.list.search')}</label>
+        <input id="phone-search" type="search" autocomplete="off" placeholder={t('phones.list.placeholder')} />
+      </div>
+      <div class="pick">
+        <label for="phone-brand">{t('phones.list.brand')}</label>
+        <select id="phone-brand">
+          <option value="">{t('phones.list.allBrands')}</option>
+          {brands.map((brand) => <option value={brand}>{brandNames[brand] ?? brand}</option>)}
+        </select>
+      </div>
+      <div class="pick">
+        <label for="phone-gpu">{t('phones.list.gpu')}</label>
+        <select id="phone-gpu">
+          <option value="">{t('phones.list.allGpus')}</option>
+          {families.map((name) => (
+            <optgroup label={name}>
+              <option value={`family:${name}`}>{t('phones.list.everyGpu', { family: name })}</option>
+              {gpusOf(name).map((gpu) => <option value={gpu}>{gpu}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </div>
       <p class="search-count" role="status" aria-live="polite"
          data-template={t('phones.list.count', { shown: '{shown}', total: '{total}' })}></p>
     </div>
-    <table class="phones">
-      <thead>
-        <tr>
-          <th scope="col">{t('phones.list.phone')}</th>
-          <th scope="col">{t('phones.list.gpu')}</th>
-          <th scope="col">{t('phones.list.driver')}</th>
-          <th scope="col">{t('phones.list.notes')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {phones.map((row) => (
-          <tr data-search={`${row.phone} ${row.gpu} ${row.driver}`.toLowerCase()}>
-            <th scope="row">{row.phone}</th>
-            <td>{row.gpu}</td>
-            <td>{row.driver}</td>
-            <td>{row.link ? <a href={row.link}>{row.notes}</a> : row.notes}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    {brands.map((brand) => (
+      <section class="phone-brand" data-brand={brand} aria-labelledby={`brand-${brand}`}>
+        <h3 id={`brand-${brand}`}>{brandNames[brand] ?? brand}</h3>
+        <div class="phone-cards">
+          {phones.filter((phone) => phone.brand === brand).sort((a, b) => natural(a.phone, b.phone)).map((phone) => (
+            <article class="phone-card" data-brand={brand} data-gpu={phone.gpu} data-family={family(phone.gpu)}
+                     data-search={`${brandNames[brand] ?? brand} ${phone.phone} ${phone.gpu} ${phone.reports.map((r) => r.driver).join(' ')}`.toLowerCase()}>
+              <header>
+                <h4>{phone.phone}</h4>
+                <span class="phone-gpu">{phone.gpu}</span>
+                <span class="phone-reports">
+                  {phone.reports.length === 1 ? t('phones.list.oneReport') : t('phones.list.reports', { count: String(phone.reports.length) })}
+                </span>
+              </header>
+              <ul class="reports">
+                {newestFirst(phone.reports).map((report) => (
+                  <li>
+                    <span class="report-driver">{report.driver}</span>
+                    <span class="report-result">{report.result}</span>
+                    <span class="report-meta">
+                      {report.link
+                        ? <a href={report.link}>{issue(report.link) ? `#${issue(report.link)}` : t('phones.list.report')}</a>
+                        : report.source === 'shared' ? t('phones.list.shared') : ''}
+                      {report.date && <time datetime={report.date}>{day(report.date)}</time>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
     <p class="search-empty" hidden>{t('phones.list.empty')}</p>
     <p><a href={links.issues}>{t('phones.report')}</a></p>
   </section>
 </Sheet>
 
 <script>
-  // The table works without this; with it, the search box filters the rows as you type.
-  const box = document.querySelector<HTMLElement>('.search');
+  // The cards work without this; with it, the search box and the brand and GPU lists narrow them as you go.
+  const box = document.querySelector<HTMLElement>('.filters');
   const input = document.querySelector<HTMLInputElement>('#phone-search');
+  const brand = document.querySelector<HTMLSelectElement>('#phone-brand');
+  const gpu = document.querySelector<HTMLSelectElement>('#phone-gpu');
   const count = document.querySelector<HTMLElement>('.search-count');
   const empty = document.querySelector<HTMLElement>('.search-empty');
-  const rows = [...document.querySelectorAll<HTMLTableRowElement>('table.phones tbody tr')];
-  if (box && input && count && empty) {
+  const cards = [...document.querySelectorAll<HTMLElement>('.phone-card')];
+  const brands = [...document.querySelectorAll<HTMLElement>('section.phone-brand')];
+  if (box && input && brand && gpu && count && empty) {
     box.hidden = false;
     const template = count.dataset.template ?? '';
     const update = () => {
       const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const picked = gpu.value;
       let shown = 0;
-      for (const row of rows) {
-        const match = words.every((word) => (row.dataset.search ?? '').includes(word));
-        row.hidden = !match;
+      for (const card of cards) {
+        const match = words.every((word) => (card.dataset.search ?? '').includes(word))
+          && (!brand.value || card.dataset.brand === brand.value)
+          && (!picked || (picked.startsWith('family:') ? card.dataset.family === picked.slice(7) : card.dataset.gpu === picked));
+        card.hidden = !match;
         if (match) shown++;
       }
-      count.textContent = template.replace('{shown}', String(shown)).replace('{total}', String(rows.length));
+      for (const section of brands) section.hidden = !section.querySelector('.phone-card:not([hidden])');
+      count.textContent = template.replace('{shown}', String(shown)).replace('{total}', String(cards.length));
       empty.hidden = shown > 0;
     };
-    input.addEventListener('input', update);
+    for (const control of [input, brand, gpu]) control.addEventListener('input', update);
     update();
   }
 </script>
