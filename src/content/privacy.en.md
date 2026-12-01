@@ -10,7 +10,12 @@ off again. While it's on, after each game the app sends the following. When Andr
 sends them at the app's next start.
 
 - your phone's brand, model and Android version, its GPU, the driver and its version, and Factorio's version;
-- the game's settings (resolution, FPS limit, sprites, graphics, Fast CPU), its FPS, how long it drew and how it ended;
+- whether you or the app chose the driver and why, and what each driver's check and speed test found on your phone;
+- the game's settings (resolution, FPS limit, sprites, graphics, Keep fast cores awake), its FPS, how long it drew and how it ended;
+- the controls: on-screen pad or Mouse & keys, the touch setting, your layout (where each button is on the screen, its
+  size, what a key sends, the fade, which you removed or added), the gamepads, keyboards and mice connected by their product names,
+  and how many presses the game got from each: the screen's buttons, touches on the game, a gamepad, a keyboard, a
+  mouse. Never which keys you pressed or what you typed;
 - the end of the logs, only when the game didn't end well: it didn't start, failed or stopped with an error, it was
   quit after a minute or more still loading, or Android closed the app during it;
 - the app's version, the time, and a random id the app makes for itself, which Settings shows.
