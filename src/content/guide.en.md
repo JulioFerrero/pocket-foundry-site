@@ -31,10 +31,11 @@ instead, **Trackpad** makes the whole screen a trackpad, and **Trackpad speed** 
 | RT, LT | Held with another button for more: RT + A builds a ghost, LT + map opens research. |
 | RB | Shoot. |
 | D-pad | Right rotates, down picks up items, up shows details on the map. |
-| The two under the toolbar | Map and game menu. |
+| The two along the top, either side of the dots | Map and game menu. |
 
-The toolbar at the top moves and resizes the buttons (pinch one), removes them and adds them back, fades or hides
-them all, and opens the phone's keyboard, for naming a save. Back, or a controller's
+The dots at the top open the tools: **Edit controls** moves and resizes the buttons (pinch one), removes them and
+adds them back and fades them, its toolbar along the bottom; **Keyboard** opens the phone's keyboard, for naming a
+save; **Hide controls** hides them all, an eye at the top bringing them back. Back, or a controller's
 home button, opens the pause menu; the game freezes while it's off screen.
 
 ## Controllers
@@ -95,7 +96,7 @@ game itself isn't in there, and neither is the factorio.com login. Factorio save
 (`blueprint-storage-2.dat`) when the game quits.
 
 **Blueprint strings:** copy one on the phone, open Factorio's **Import string** and paste it from the phone keyboard's
-clipboard (the keyboard button on the toolbar). Factorio offers Import string and the blueprint library once a map is
+clipboard (**Keyboard**, under the dots at the top; in Mouse & keys, in the drawer). Factorio offers Import string and the blueprint library once a map is
 far enough along.
 
 ## Saves
