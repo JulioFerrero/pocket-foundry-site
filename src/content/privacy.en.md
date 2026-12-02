@@ -20,6 +20,10 @@ sends them at the app's next start.
   quit after a minute or more still loading, or Android closed the app during it;
 - the app's version, the time, and a random id the app makes for itself, which Settings shows.
 
+While a game runs, the app also says every 5 minutes that it's still running: the same random id, another for the
+game, your phone's model, its GPU, the driver, the app's version and the minutes so far. As the game ends it says how
+it ended, so a game Android closed in the background shows as having stopped.
+
 **Report**, on the Logs screen, sends the logs shown there, what you write, the contact you give if you'd like an
 answer, the same phone details and a separate random id. Only when you tap Send.
 
@@ -34,14 +38,14 @@ any download ([GitHub's privacy statement](https://docs.github.com/site-policy/p
 Results and reports help me fix problems and pick the right driver for each phone. They're sent because you agreed
 (GDPR article 6(1)(a)), and you can change your mind at any time in Settings.
 
-They go to reports.pocketfoundry.dev, which I run with the open-source [Acrarium](https://github.com/F43nd1r/Acrarium)
-on a server rented from netcup in Germany. Nobody else gets them, and nothing is sold or used for ads. I may publish
-totals, like the FPS a GPU gets with a driver, never the ids.
+They go to reports.pocketfoundry.dev, which I run with the open-source [Acrarium](https://github.com/F43nd1r/Acrarium),
+and the game's pings to pings.pocketfoundry.dev, both on a server rented from netcup in Germany. Nobody else gets them,
+and nothing is sold or used for ads. I may publish totals, like the FPS a GPU gets with a driver, never the ids.
 
 ## How long
 
-Results are deleted after 12 months, reports and their logs after 6 months. Turning sharing off doesn't delete what
-was already sent: ask me and I will.
+Results are deleted after 12 months, reports and their logs after 6 months, a game's pings after 30 days. Turning
+sharing off doesn't delete what was already sent: ask me and I will.
 
 ## Your rights
 
@@ -62,4 +66,4 @@ Links to GitHub, F-Droid, Obtainium and factorio.com lead to those sites and the
 What you post in an issue on GitHub is public, under GitHub's rules. The app's GitHub button opens one; Report sends
 privately instead.
 
-Last updated: 25 November 2026.
+Last updated: 2 December 2026.
