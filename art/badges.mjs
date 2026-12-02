@@ -2,9 +2,9 @@
 // one-pixel bevels and a small thing moving in each. Drawn frame by frame on a canvas in headless Chrome: the titles
 // in the Silkscreen pixel font snapped to whole pixels, the small print in a 3x5 font drawn here, the gear wheel and
 // the monkey head pre-rendered in Blender (art/badge_sprites.py). Other people's marks (the GPLv3 logo, the GNU head,
-// Obtainium's gem) are redrawn pixel by pixel over the originals, as rows of letters here; the site's README says
-// whose they are and under what terms. ffmpeg makes each loop a GIF with one palette and no dithering of its own,
-// looping for ever. Each also gets a still PNG, its best frame, for people who turn animations off.
+// Obtainium's gem, F-Droid's robot) are redrawn pixel by pixel over the originals, as rows of letters here; the
+// site's README says whose they are and under what terms. ffmpeg makes each loop a GIF with one palette and no
+// dithering of its own, looping for ever. Each also gets a still PNG, its best frame, for people who turn animations off.
 //   node art/badges.mjs   ->   public/badges/<name>.gif and <name>.png
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -29,6 +29,7 @@ const BADGES = {
   gpl: { frames: 40, delay: 8, still: 0 },
   android: { frames: 42, delay: 16, still: 0 },
   obtainium: { frames: 32, delay: 10, still: 0 },
+  'f-droid': { frames: 40, delay: 10, still: 0 },
   fps: { frames: 44, delay: 2, still: 40 },  // 50 frames a second, as fast as a GIF goes: the button keeps its word
   blender: { frames: 24, delay: 10, still: 20 },
   'built-on': { frames: 60, delay: 10, still: 12 },
@@ -473,6 +474,64 @@ const frames = await page.evaluate(
         }
         write('GET IT WITH', 32, 7, '#d8cdf0', { shadow: '#040308' });
         write('OBTAINIUM', 32, 16, (a, b) => (b < 2 ? '#ffffff' : b < 4 ? '#eadcff' : '#c9a6ff'), { size: 8, shadow: '#040308' });
+      },
+
+      'f-droid'(f) {
+        dither(0, 0, W, H, ['#2d8ae6', '#1976d2', '#0f58a8']);
+        grit(1, 1, 86, 29, 0.04, 9);
+        bevel('#a5d0fa', '#04203f');
+        rect(2, 2, 27, 27, '#071626');
+        bevel('#04203f', '#7fb6ee', 1, 1, 29, 29);
+        const HEAD = [
+          'hhhhhhhhhhhhhhhhhhhh',
+          'gggggggggggggggggggg',
+          'ggggwwwwggggwwwwgggg',
+          'ggggwwwwggggwwwwgggg',
+          'ggggwwwwggggwwwwgggg',
+          'gggggggggggggggggggg',
+          'ssssssssssssssssssss',
+        ];
+        const BODY = [
+          'BBBBBBBBBBBBBBBBBBBB',
+          'bbbbbbbbnnnnbbbbbbbb',
+          'bbbbbbnnbbbbnnbbbbbb',
+          'bbbbbnbbnnnbbbnbbbbb',
+          'bbbbnbbbbbbnbbbnbbbb',
+          'bbbbnbbbbbbnbbbnbbbb',
+          'bbbbnbbbbbbnbbbnbbbb',
+          'bbbbbnbbnnnbbbnbbbbb',
+          'bbbbbbnnbbbbnnbbbbbb',
+          'bbbbbbbbnnnnbbbbbbbb',
+          'bbbbbbbbbbbbbbbbbbbb',
+          'DDDDDDDDDDDDDDDDDDDD',
+        ];
+        const palette = { h: '#d4f76a', g: '#aeea00', s: '#84b800', w: '#ffffff', B: '#58a6f0', b: '#1976d2', n: '#0b3c8c', D: '#0f58a8' };
+        const [x0, y0] = [5, 7];
+        const lift = f >= 20 && f < 30 ? 1 : 0;
+        const blink = f === 10 || f === 11 || f === 34;
+        const swing = lift ? [[0, 1], [1, 0], [0, 1], [1, 0], [0, 0]][Math.floor((f - 20) / 2)] : [0, 0];
+        for (const [side, lean] of [[0, swing[0]], [1, swing[1]]]) {
+          const foot = side ? x0 + 18 : x0 + 1;
+          const out = side ? 1 : -1;
+          px(foot, y0 - 1 - lift, '#8ab000');
+          px(foot + (lean ? 0 : out), y0 - 2 - lift, '#8ab000');
+          px(foot + (lean ? 0 : out * 2), y0 - 3 - lift, '#c3e84a');
+        }
+        stamp(BODY, x0, y0 + 7, palette);
+        for (const [dx, dy] of [[0, 0], [19, 0], [0, 11], [19, 11]]) px(x0 + dx, y0 + 7 + dy, '#071626');
+        stamp(HEAD, x0, y0 - lift, palette);
+        for (const [dx, dy] of [[0, 0], [19, 0], [0, 6], [19, 6]]) px(x0 + dx, y0 - lift + dy, lift && dy ? '#0b3d78' : '#071626');
+        if (lift) rect(x0 + 1, y0 + 6, 18, 1, '#5f8a00');
+        if (blink) {
+          for (const x of [4, 12]) {
+            rect(x0 + x, y0 + 2 - lift, 4, 3, '#aeea00');
+            rect(x0 + x, y0 + 3 - lift, 4, 1, '#5f8a00');
+          }
+        }
+        write('GET IT ON', 33, 5, '#d6ebff', { shadow: '#04203f' });
+        const band = (f - 1) * 6 + 30;
+        write('F-DROID', 33, 13, (a, b, x, y) => (x + y >= band && x + y < band + 5 ? '#c6f24e' : b < 3 ? '#ffffff' : '#cfe6ff'), { size: 8, shadow: '#04203f' });
+        write('FROM SOURCE', 33, 22, '#c6f24e', { shadow: '#04203f' });
       },
 
       // An amber monitor, scan lines and all. The loop runs at 50 frames a second, the most a GIF can do.

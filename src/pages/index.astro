@@ -3,7 +3,6 @@ import { Picture, getImage } from 'astro:assets';
 import Sheet from '../layouts/Sheet.astro';
 import { useTranslations } from '../i18n';
 import { links } from '../links';
-import release from '../data/release.json';
 import playing from '../assets/screens/1-playing.jpg';
 import home from '../assets/screens/2-home.jpg';
 import importing from '../assets/screens/3-importing.jpg';
@@ -35,21 +34,17 @@ const screens = await Promise.all(
       <h2 id="downloads-heading">{t('home.download.heading')}</h2>
       <ul>
         <li>
-          <a class="button primary sel" href={release.apk}>
-            <span>{t('home.download.github')}</span>
-            <small>{t('home.download.githubNote', { version: release.version })}</small>
-          </a>
-        </li>
-        <li>
           <a class="button fdroid sel" href={links.fdroid}>
             <span>{t('home.download.fdroid')}</span>
             <small>{t('home.download.fdroidNote')}</small>
+            <img src="/icons/f-droid.png" width="64" height="64" alt="" decoding="async" />
           </a>
         </li>
         <li>
           <a class="button obtainium sel" href={links.obtainium}>
             <span>{t('home.download.obtainium')}</span>
             <small>{t('home.download.obtainiumNote')}</small>
+            <img src="/icons/obtainium.png" width="64" height="64" alt="" decoding="async" />
           </a>
         </li>
       </ul>

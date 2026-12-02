@@ -38,12 +38,10 @@
     "lead": "Pocket Foundry runs the Linux ARM64 version of Factorio on your phone. Import the full game or the free demo from factorio.com, and the app sets up the rest.",
     "download": {
       "heading": "Get the app",
-      "github": "Download the APK",
-      "githubNote": "{version}, from GitHub",
       "fdroid": "Get it on F-Droid",
       "fdroidNote": "Built from the source by F-Droid",
       "obtainium": "Get it with Obtainium",
-      "obtainiumNote": "Updates from GitHub, betas if you want",
+      "obtainiumNote": "Updates from GitHub, betas too",
       "requires": "Android 10 or later."
     },
     "steps": {
@@ -51,7 +49,7 @@
       "items": [
         {
           "title": "Install",
-          "text": "Get it from F-Droid or Obtainium, or download the APK."
+          "text": "Get it from F-Droid or Obtainium."
         },
         {
           "title": "Import your Factorio",
@@ -186,6 +184,7 @@
     "gpl": "Free software, GPL-3.0",
     "android": "Android 10 and up",
     "obtainium": "Get it with Obtainium",
+    "fdroid": "Get it on F-Droid",
     "fps": "Best viewed at 60 FPS",
     "blender": "Rendered in Blender",
     "builtOn": "Built on Termux:X11, Mesa Zink and libhybris"
