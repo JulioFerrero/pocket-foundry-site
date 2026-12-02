@@ -55,7 +55,7 @@ not happy with how I handle it, you can complain to your data protection authori
 No cookies, no analytics, no trackers: its fonts and pictures come from this site. It's hosted on GitHub Pages, and
 GitHub records visitors' IP addresses to keep the service safe
 ([GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)).
-Links to GitHub, Obtainium and factorio.com lead to those sites and their own rules.
+Links to GitHub, F-Droid, Obtainium and factorio.com lead to those sites and their own rules.
 
 ## GitHub issues
 

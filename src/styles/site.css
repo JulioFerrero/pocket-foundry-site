@@ -158,6 +158,10 @@ a.button.primary:active { border-color: #5a3e0b var(--brass-hi) var(--brass-hi) 
 .button.obtainium small { color: #e6dcff; }
 a.button.obtainium:hover { color: #fff; background: var(--brushed), linear-gradient(#8660e0, #5c35bb); }
 a.button.obtainium:active { border-color: #24104f #a68cf0 #a68cf0 #24104f; }
+.button.fdroid { color: #fff; background: var(--brushed), linear-gradient(#2f86d6, #155a9c); border-color: #8cc4f2 #0a2a4d #0a2a4d #8cc4f2; }
+.button.fdroid small { color: #dcecfb; }
+a.button.fdroid:hover { color: #fff; background: var(--brushed), linear-gradient(#3c94e4, #1a66ae); }
+a.button.fdroid:active { border-color: #0a2a4d #8cc4f2 #8cc4f2 #0a2a4d; }
 .requires { margin: 0.8rem 0.4rem 0; font: 0.8125rem/1.3 var(--tech); color: #c9d3dc; }
 
 /* How it works: three stations on one belt. */

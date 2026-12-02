@@ -40,8 +40,10 @@
       "heading": "Get the app",
       "github": "Download the APK",
       "githubNote": "{version}, from GitHub",
+      "fdroid": "Get it on F-Droid",
+      "fdroidNote": "Built from the source by F-Droid",
       "obtainium": "Get it with Obtainium",
-      "obtainiumNote": "Installs updates for you",
+      "obtainiumNote": "Updates from GitHub, betas if you want",
       "requires": "Android 10 or later."
     },
     "steps": {
@@ -49,7 +51,7 @@
       "items": [
         {
           "title": "Install",
-          "text": "Download the APK, or add Pocket Foundry to Obtainium."
+          "text": "Get it from F-Droid or Obtainium, or download the APK."
         },
         {
           "title": "Import your Factorio",
@@ -151,7 +153,7 @@
       },
       {
         "q": "How do I get updates?",
-        "a": "With Obtainium, which installs each new version from GitHub, or by downloading it from GitHub's Releases."
+        "a": "F-Droid and Obtainium install each new version for you, or download it from GitHub's Releases. F-Droid builds each release from the source a few days after GitHub and publishes the same APK, so you can move between them without reinstalling. The betas are only on GitHub, through Obtainium."
       },
       {
         "q": "Something doesn't work. Where do I report it?",
