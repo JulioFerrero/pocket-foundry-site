@@ -24,6 +24,9 @@ While a game runs, the app also says every 5 minutes that it's still running: th
 game, your phone's model, its GPU, the driver, the app's version and the minutes so far. As the game ends it says how
 it ended, so a game Android closed in the background shows as having stopped.
 
+**After a game that didn't end well**, with Share results off, the app offers to send that one game: what's listed
+above, for that game alone, with its logs. Only when you tap Send; after a No it doesn't offer again for two weeks.
+
 **Report**, on the Logs screen, sends the logs shown there, what you write, the contact you give if you'd like an
 answer, the same phone details and a separate random id. Only when you tap Send.
 
